@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { Icon, type IconName } from "./Icon";
+import { useI18n } from "../i18n";
 import type { MessageKind } from "../lib/types";
 
 /* ------------------------------------------------------------------ buttons */
@@ -148,6 +149,8 @@ export function Modal({
    * only thing that can end that task's `await`. */
   raised?: boolean;
 }) {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!onClose) return;
     const handler = (event: KeyboardEvent) => {
@@ -169,7 +172,7 @@ export function Modal({
             {subtitle ? <p className="modal-subtitle">{subtitle}</p> : null}
           </div>
           {onClose ? (
-            <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+            <button type="button" className="modal-close" onClick={onClose} aria-label={t("button.close")}>
               <Icon name="close" size={15} />
             </button>
           ) : null}
@@ -275,6 +278,7 @@ const UiContext = createContext<UiApi>({
 let toastId = 0;
 
 export function UiProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [alertState, setAlertState] = useState<AlertState | null>(null);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -335,7 +339,13 @@ export function UiProvider({ children }: { children: ReactNode }) {
       {alertState ? (
         <Modal
           raised
-          title={alertState.kind === "info" ? "Info" : alertState.kind === "warning" ? "Warning" : "Error"}
+          title={
+            alertState.kind === "info"
+              ? t("dialog.infoTitle")
+              : alertState.kind === "warning"
+                ? t("dialog.warningTitle")
+                : t("dialog.errorTitle")
+          }
           onClose={() => {
             alertState.resolve();
             dismissAlert();
@@ -348,7 +358,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
                 dismissAlert();
               }}
             >
-              OK
+              {t("button.ok")}
             </Btn>
           }
         >
@@ -359,15 +369,15 @@ export function UiProvider({ children }: { children: ReactNode }) {
       {confirmState ? (
         <Modal
           raised
-          title={confirmState.title ?? "Confirm"}
+          title={confirmState.title ?? t("dialog.confirmTitle")}
           onClose={() => settleConfirm(false)}
           footer={
             <>
               <Btn onClick={() => settleConfirm(false)}>
-                Cancel
+                {t("button.cancel")}
               </Btn>
               <Btn variant="primary" onClick={() => settleConfirm(true)}>
-                OK
+                {t("button.ok")}
               </Btn>
             </>
           }

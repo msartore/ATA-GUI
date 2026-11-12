@@ -57,7 +57,7 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  /* Iconoir is a thin line set: a hair bolder keeps it readable on white. */
+  /* Tabler is a thin line set: a hair bolder keeps it readable on white. */
   --icon-stroke: 1.8;
   --bg: #eef2f3;
   --surface: #ffffff;
@@ -2052,7 +2052,7 @@ textarea {
   overflow-y: auto;
 }
 
-/* Iconoir glyphs inherit the text colour; keep them from shrinking in flex rows. */
+/* Tabler glyphs inherit the text colour; keep them from shrinking in flex rows. */
 .icon {
   flex: 0 0 auto;
   stroke-width: var(--icon-stroke, 1.6);

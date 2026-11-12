@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- The Tools tab keeps the selected device and its info. Switching tabs cleared both and the
+  tab never reloaded them, so every action started disabled, camera mirroring was refused and the
+  display selector collapsed to 0. Device info is now loaded for Tools as well, without fetching
+  the package list there.
+- Fastboot image detection matches the longest partition name: `vendor_boot.img`,
+  `init_boot.img` and `bootloader.img` are no longer read as `boot`. New images default to the
+  plain partition name (`auto`) instead of flashing both slots.
+- Flash failures are shown in the selected language; the missing `error.imageMissing` entry was
+  added to every catalogue.
+- Alert and confirm dialogs translate their title and OK/Cancel/Close buttons.
+- Downloading the SDK from Settings refreshes the tool paths in the main window, so a successful
+  install no longer leaves the title bar claiming the tools are missing.
+- "Kill tools" on macOS/Linux uses `pkill -x`, leaving processes whose command line merely
+  contains "adb" alone.
+- Text injected with `input text` is quoted for the device shell, so quotes and metacharacters
+  are typed instead of executed.
+- The device identity cache drops transports that have not answered for five minutes.
+
+### Maintenance
+
+- TypeScript now rejects unused locals and parameters; 158 dead imports were removed.
+- `check:locales` also verifies placeholder parity and that every backend `errors.*` key has a
+  translation.
+- Removed 43 unused legacy PNGs (~0.5 MB) and corrected the icon credit to Tabler Icons.
+
 ## 4.0.2
 
 Bug fixes: a scrcpy install no longer fails while the bundled adb is running, and a sideload

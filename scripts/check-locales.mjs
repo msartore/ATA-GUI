@@ -7,9 +7,11 @@
  *
  * Rules enforced:
  *  - every catalogue has exactly the keys of en.json (no missing, no extras)
+ *  - placeholders ({name}, {count}, ...) match en.json
  *  - no duplicates inside a file (JSON.parse already dedupes, so we re-read raw)
  *  - every key is referenced from src/ (except error.* which errorKey() builds
  *    from backend codes, and _meta.name which the Rust loader reads)
+ *  - every `errors.*` key raised in src-tauri has an `error.*` translation
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -39,9 +41,16 @@ if (!catalogues.has(base)) {
   console.error("en.json is missing");
   process.exit(1);
 }
-const baseKeys = new Set(Object.keys(catalogues.get(base).data));
+const english = catalogues.get(base).data;
+const baseKeys = new Set(Object.keys(english));
 
 let failed = false;
+
+const placeholders = (text) =>
+  [...String(text ?? "").matchAll(/\{(\w+)\}/g)]
+    .map((match) => match[1])
+    .sort()
+    .join(", ");
 
 // ---------------------------------------------------------------- parity
 for (const [file, { data }] of catalogues) {
@@ -55,6 +64,38 @@ for (const [file, { data }] of catalogues) {
     if (missing.length) console.error(`  missing: ${missing.slice(0, 8).join(", ")}`);
     if (extra.length) console.error(`  extra:   ${extra.slice(0, 8).join(", ")}`);
   }
+}
+
+// ---------------------------------------------------- placeholder parity
+for (const [file, { data }] of catalogues) {
+  if (file.startsWith("_") || file === base) continue;
+  for (const [key, value] of Object.entries(data)) {
+    if (!(key in english)) continue;
+    const expected = placeholders(english[key]);
+    const actual = placeholders(value);
+    if (expected !== actual) {
+      failed = true;
+      console.error(
+        `${file}: ${key} uses {${actual || "none"}}, en uses {${expected || "none"}}`,
+      );
+    }
+  }
+}
+
+// ------------------------------------------------------ backend error keys
+const rustDir = path.join(root, "src-tauri", "src");
+const backendKeys = new Set();
+for (const file of fs.readdirSync(rustDir).filter((name) => name.endsWith(".rs"))) {
+  const source = fs.readFileSync(path.join(rustDir, file), "utf-8");
+  // `"errors.foo"` and `format!("errors.foo: …")`; errorKey() maps it to `error.foo`.
+  for (const match of source.matchAll(/"errors\.([A-Za-z0-9_]+)/g)) {
+    backendKeys.add(`error.${match[1]}`);
+  }
+}
+const missingErrorKeys = [...backendKeys].filter((key) => !(key in english));
+if (missingErrorKeys.length) {
+  failed = true;
+  console.error(`backend errors without a translation: ${missingErrorKeys.join(", ")}`);
 }
 
 // -------------------------------------------------------- duplicate keys

@@ -36,8 +36,10 @@ The list is virtualised: an 800-package device renders only the rows you can see
 
 ## Flashing and recovery
 
-The **Fastboot** tab is a queue: add boot, recovery, vbmeta, dtbo or any other image, choose the
-slot (`all` expands to `_a`/`_b`), and flash. The run panel reports what fastboot reports
+The **Fastboot** tab is a queue: add boot, recovery, vbmeta, dtbo or any other image. The
+partition is detected from the file name, longest name first, so `vendor_boot.img` is not read as
+`boot`; the slot defaults to `auto` (the plain partition name), while `all` expands to `_a`/`_b`.
+The run panel reports what fastboot reports
 (`Sending 'boot' (96 KB)`, `Writing 'boot'`, `Finished.`), plus elapsed time, the size of each image
 and the raw tool output. Cancel kills the child process, not just the UI.
 

@@ -364,9 +364,9 @@ fn inject_text(
     serial: String,
     text: String,
 ) -> Result<tools::CmdOut, String> {
-    // `adb shell input text` uses %s for spaces when the value is passed as a
-    // single argv entry (the WinForms app relied on shell quoting instead).
-    let escaped = text.replace(' ', "%s");
+    // `input text` uses %s for spaces. The value is one argv entry, but adb
+    // still hands the line to the device shell, so it must be quoted.
+    let escaped = tools::shell_quote(&text.replace(' ', "%s"));
     tools::adb(
         &state.paths,
         Some(&serial),
@@ -841,7 +841,6 @@ pub fn run() {
             exit_app,
             windows::window_minimize,
             windows::window_toggle_maximize,
-            windows::window_is_maximized,
             windows::window_is_maximized,
             windows::window_close,
             windows::window_start_drag,

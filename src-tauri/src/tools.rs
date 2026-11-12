@@ -286,6 +286,13 @@ pub fn adb_text(paths: &AppPaths, serial: Option<&str>, args: &[String]) -> Stri
         .unwrap_or_default()
 }
 
+/// Quote a value for the shell that runs inside `adb shell`. adb concatenates
+/// the argv into one command line, so quotes and metacharacters typed by the
+/// user would otherwise be interpreted by the device.
+pub fn shell_quote(value: &str) -> String {
+    format!("'{}'", value.replace('\'', "'\\''"))
+}
+
 /// Spawn a process without waiting (scrcpy, updater scripts).
 pub fn spawn_detached(mut cmd: Command) -> Result<(), String> {
     #[cfg(windows)]
@@ -339,7 +346,9 @@ pub fn kill_tool_processes() {
     {
         for name in ["adb", "fastboot"] {
             let mut cmd = Command::new("pkill");
-            cmd.args(["-f", name]);
+            // `-x` matches the executable name only: `-f` also killed editors
+            // and shells whose command line merely mentioned "adb".
+            cmd.args(["-x", name]);
             let _ = cmd.output();
         }
     }
@@ -387,6 +396,12 @@ mod tests {
     #[cfg(not(windows))]
     fn slow_command() -> (PathBuf, Vec<String>) {
         (PathBuf::from("sleep"), vec!["8".into()])
+    }
+
+    #[test]
+    fn quotes_device_shell_arguments() {
+        assert_eq!(shell_quote("hello%sworld"), "'hello%sworld'");
+        assert_eq!(shell_quote("it's; rm -rf /"), "'it'\\''s; rm -rf /'");
     }
 
     #[test]

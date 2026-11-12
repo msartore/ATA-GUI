@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import { useI18n } from "../i18n";
 import { useMain } from "../lib/main-context";
-import { Btn, Empty, Panel, useUi } from "../components/ui";
+import { Btn, Panel, useUi } from "../components/ui";
 import { Icon } from "../components/Icon";
 import { FlashRun, type FlashStepSpec } from "../components/FlashRun";
 import { PARTITION_SLOTS, PARTITION_TYPES, basename, errorText } from "../lib/util";
@@ -24,6 +24,17 @@ function partitionsFor(type: string, slot: string): string[] {
   return [`${type}_${slot}`];
 }
 
+/**
+ * Guess the partition from the file name, longest candidate first so
+ * `vendor_boot.img` is not read as `boot` and `bootloader.img` as `boot`.
+ */
+function partitionTypeFor(fileName: string): string {
+  const base = fileName.toLowerCase().replace(/\.img$/, "");
+  const candidates = [...PARTITION_TYPES].sort((a, b) => b.length - a.length);
+  const exact = candidates.find((type) => base === type || base.startsWith(`${type}_`));
+  return exact ?? candidates.find((type) => base.includes(type)) ?? PARTITION_TYPES[0];
+}
+
 export function FastbootTab() {
   const { t } = useI18n();
   const m = useMain();
@@ -40,13 +51,14 @@ export function FastbootTab() {
     for (const file of files) {
       // Match the file name only: a path like .../cache/scratch/x.img must not
       // be read as a "cache" partition.
-      const name = basename(file).toLowerCase();
-      const type = PARTITION_TYPES.find((candidate) => name.includes(candidate.toLowerCase())) ?? PARTITION_TYPES[0];
+      const type = partitionTypeFor(basename(file));
       added.push({
         id: ++rowId,
         path: file,
         type,
-        slot: PARTITION_SLOTS[2],
+        // "auto" keeps the plain partition name; flashing both slots is a
+        // deliberate choice, not something to do to every image by default.
+        slot: "auto",
         size: await api.fileSize(file).catch(() => 0),
       });
     }

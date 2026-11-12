@@ -5,7 +5,7 @@ import type { FlashLine, FlashPhase } from "../lib/types";
 import { useI18n } from "../i18n";
 import { Btn } from "./ui";
 import { Icon } from "./Icon";
-import { errorText } from "../lib/util";
+import { errorKey, errorText } from "../lib/util";
 
 export interface FlashStepSpec {
   key: string;
@@ -46,6 +46,8 @@ export function FlashRun({
   onLog?: (ok: boolean, steps: FlashStepSpec[]) => void;
 }) {
   const { t } = useI18n();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [state, setState] = useState<RunState>("running");
   const [index, setIndex] = useState(0);
   const [states, setStates] = useState<StepState[]>(steps.map(() => "pending"));
@@ -118,7 +120,11 @@ export function FlashRun({
               ? await api.flashSideload(target, serial, step.image ?? "")
               : await api.flashStep(target, serial, step.kind, step.image ?? "", step.partition ?? "");
         } catch (error) {
-          setLines((current) => [...current, errorText(error)]);
+          // Backend failures are `errors.*` keys: show the translated message
+          // instead of the raw key in the output panel.
+          const text = errorText(error);
+          const key = errorKey(text);
+          setLines((current) => [...current, key ? tRef.current(key) : text]);
           code = -1;
         }
 

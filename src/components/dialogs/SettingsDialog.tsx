@@ -1,13 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
+import { useState } from "react";
 import { api } from "../../lib/api";
 import { useI18n } from "../../i18n";
-import { Btn, Empty, Field, Modal, Spinner, useUi } from "../ui";
-import { LICENSE_TEXT } from "../../lib/license";
-import { OEM_DRIVERS } from "../../lib/oem-drivers";
-import { ANDROID_PERMISSIONS } from "../../lib/permissions";
-import type { BloatEntry, Config, EncoderData, ToolStatus } from "../../lib/types";
-import { ATA_BRIDGE, ATA_REPO, ATA_SITE, UAD_SITE, Link, ScrollableDialog, MissingDialog, LoadingDialog } from "./shared";
+import { Btn, Field, Modal, Spinner, useUi } from "../ui";
+import type { Config, ToolStatus } from "../../lib/types";
+import { ATA_BRIDGE } from "./shared";
 import { errorText } from "../../lib/util";
 import { AboutDialog } from "./AboutDialog";
 
@@ -15,11 +11,14 @@ export function SettingsDialog({
   config,
   tools,
   onChange,
+  onToolsUpdated,
   onClose,
 }: {
   config: Config;
   tools: ToolStatus | null;
   onChange: (config: Config) => void;
+  /** Refresh the main window after the SDK download changed the tool paths. */
+  onToolsUpdated: (tools: ToolStatus) => void;
   onClose: () => void;
 }) {
   const { t, languages, reload } = useI18n();
@@ -174,6 +173,12 @@ export function SettingsDialog({
               setUpdatingTools(true);
               try {
                 await api.downloadPlatformTools();
+                const status = await api.toolStatus();
+                onToolsUpdated(status);
+                if (!status.adb || !status.fastboot) {
+                  await ui.alert(t("error.toolsMissing"));
+                  return;
+                }
                 ui.notify(t("log.toolsReady"), "ok");
               } catch (error) {
                 await ui.alert(errorText(error));

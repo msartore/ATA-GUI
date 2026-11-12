@@ -14,7 +14,7 @@ This document records how the WinForms 3.15.0 app (now on the `legacy` branch) w
 | `DeviceLogsForm` | `views/LogsWindow.tsx` + `logcat.rs` | Separate Tauri window (`index.html?window=logs`), logcat/getevent streaming |
 | `TaskManager` | `views/TasksWindow.tsx` | Separate window (`?window=tasks`), filter by name/apps, force-stop |
 | `SettingsForm` | `SettingsDialog` | Adds the language selector; changelog, SDK update, IP history |
-| `AboutForm` | `AboutDialog` | Links to repo, licence, platform tools, scrcpy, Icons8, UAD |
+| `AboutForm` | `AboutDialog` | Links to repo, licence, platform tools, scrcpy, Tabler, UAD |
 | `FeedbackForm` | `FeedbackDialog` | Feedback file replaced by `config.json` (`feedbackPopup`) |
 | `DisclaimerForm` | `DisclaimerDialog` | Apache-2.0 text embedded in `lib/license.ts` |
 | `UpdateForm` | `UpdateDialog` + `download::apply_update` | `.bat` on Windows, `.sh` on Linux |

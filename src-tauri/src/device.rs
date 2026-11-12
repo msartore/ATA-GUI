@@ -118,6 +118,11 @@ fn identity(paths: &AppPaths, id: &str) -> Identity {
         at: Instant::now(),
     };
     if let Ok(mut cache) = IDENTITIES.lock() {
+        // Endpoints come and go: cap the map and drop transports that have not
+        // answered for a while, so a long session cannot grow it forever.
+        if cache.len() >= 64 {
+            cache.retain(|_, entry| entry.at.elapsed() < Duration::from_secs(300));
+        }
         cache.insert(id.to_string(), identity.clone());
     }
     identity

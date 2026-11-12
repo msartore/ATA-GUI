@@ -77,7 +77,7 @@ values and pick the language in Settings -> Translations -> Reload languages.
 No rebuild required: files next to the executable override the built-in ones.
 
 Licence: Apache-2.0 (see LICENSE). SDK Platform Tools (c) Google, scrcpy (c) Genymobile,
-bloatware list by the Universal Android Debloater Alliance, icons by Icons8.
+bloatware list by the Universal Android Debloater Alliance, icons by Tabler Icons (MIT).
 `,
   "utf8",
 );

@@ -1,13 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
 import { api } from "../../lib/api";
 import { useI18n } from "../../i18n";
-import { Btn, Empty, Field, Modal, Spinner, useUi } from "../ui";
+import { Btn, Modal } from "../ui";
 import { Icon } from "../Icon";
-import { LICENSE_TEXT } from "../../lib/license";
-import { OEM_DRIVERS } from "../../lib/oem-drivers";
-import { ANDROID_PERMISSIONS } from "../../lib/permissions";
-import type { BloatEntry, Config, EncoderData, ToolStatus } from "../../lib/types";
 
 export const ATA_REPO = "https://github.com/msartore/ATA-GUI";
 export const ATA_SITE = "https://msartore.dev/projects/ata-gui";

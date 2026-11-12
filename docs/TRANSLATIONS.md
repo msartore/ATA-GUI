@@ -46,7 +46,7 @@ Rules:
 - Missing keys fall back to English, so a partial translation is valid and can
   be completed over time.
 - Do not translate product names: ATA-GUI, ATA-Bridge, adb, fastboot, scrcpy,
-  SDK Platform Tools, Logcat, GetEvent, Universal Android Debloater, Icons8,
+  SDK Platform Tools, Logcat, GetEvent, Universal Android Debloater, Tabler,
   Google Play.
 
 ## Workflow for a new language

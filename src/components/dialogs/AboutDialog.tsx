@@ -1,13 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
-import { api } from "../../lib/api";
 import { useI18n } from "../../i18n";
-import { Btn, Empty, Field, Modal, Spinner, useUi } from "../ui";
-import { LICENSE_TEXT } from "../../lib/license";
-import { OEM_DRIVERS } from "../../lib/oem-drivers";
-import { ANDROID_PERMISSIONS } from "../../lib/permissions";
-import type { BloatEntry, Config, EncoderData, ToolStatus } from "../../lib/types";
-import { ATA_BRIDGE, ATA_REPO, ATA_SITE, UAD_SITE, Link, ScrollableDialog, MissingDialog, LoadingDialog } from "./shared";
+import { Btn, Field, Modal } from "../ui";
+import { ATA_REPO, ATA_SITE, UAD_SITE, Link } from "./shared";
 
 export function AboutDialog({ version, onClose }: { version: string; onClose: () => void }) {
   const { t } = useI18n();
@@ -40,7 +33,7 @@ export function AboutDialog({ version, onClose }: { version: string; onClose: ()
         <Link href="https://raw.githubusercontent.com/msartore/ATA-GUI/main/LICENSE">{t("about.license")}</Link>
         <Link href="https://developer.android.com/studio/releases/platform-tools">{t("about.sdk")}</Link>
         <Link href="https://github.com/Genymobile/scrcpy">{t("about.scrcpy")}</Link>
-        <Link href="https://icons8.com">{t("about.icons")}</Link>
+        <Link href="https://tabler.io/icons">{t("about.icons")}</Link>
         <Link href={UAD_SITE}>{t("about.debloater")}</Link>
         <Link href={ATA_SITE}>{t("app.name")}</Link>
         <Link href="https://msartore.dev">msartore.dev</Link>

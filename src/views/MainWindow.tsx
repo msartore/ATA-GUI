@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { broadcastTheme } from "../lib/theme";
 import { devicesForTab, tabUsesAdb, type Tab } from "../lib/devices";
-import { DEFAULT_CONFIG } from "../lib/config";
 import { useAppBootstrap } from "../lib/use-bootstrap";
 import { useLogBuffer } from "../lib/use-log-buffer";
 import { useI18n } from "../i18n";
@@ -183,7 +182,9 @@ export function MainWindow({ config, setConfig }: { config: Config; setConfig: (
           }
           return;
         }
-        if (tabRef.current !== "system") return;
+        // Tools acts on the same system device and needs its info for camera,
+        // rotation and the display selector; only the app list is system-only.
+        if (tabRef.current !== "system" && tabRef.current !== "tools") return;
 
         log("INFO", t("log.checkingDevice"));
         try {
@@ -201,7 +202,9 @@ export function MainWindow({ config, setConfig }: { config: Config; setConfig: (
           setRotationFree(result.rotationFree);
           setMaxDisplay(result.maxDisplay);
           log("OK", t("log.deviceInfoExtracted"));
-          await loadAppsFor(target, result.user || "0", appsModeRef.current);
+          if (tabRef.current === "system") {
+            await loadAppsFor(target, result.user || "0", appsModeRef.current);
+          }
         } catch (error) {
           log("ERROR", errorText(error));
         }
@@ -481,14 +484,23 @@ export function MainWindow({ config, setConfig }: { config: Config; setConfig: (
       if (next === tabRef.current) return;
       setTab(next);
       tabRef.current = next;
-      setAllDevices([]);
-      setDeviceIndex(0);
-      resetDeviceView();
-      setFastbootInfo("");
-      setRotationFree(false);
-      if (next === "tools") return;
+
+      // Tools works on the selected system device and its loaded info, so it
+      // keeps both instead of clearing the view like the transport tabs do.
+      if (next !== "tools") {
+        setAllDevices([]);
+        setDeviceIndex(0);
+        resetDeviceView();
+        setFastbootInfo("");
+        setRotationFree(false);
+      }
+
       const found = await refreshDevices();
-      if (found.length) await syncFor(found[0], { force: true });
+      if (!found.length) return;
+      const index =
+        next === "tools" && deviceIndexRef.current < found.length ? deviceIndexRef.current : 0;
+      if (index !== deviceIndexRef.current) setDeviceIndex(index);
+      await syncFor(found[index], { force: true });
     },
     [refreshDevices, syncFor],
   );
@@ -714,7 +726,13 @@ export function MainWindow({ config, setConfig }: { config: Config; setConfig: (
         ) : null}
 
         {dialog?.name === "settings" ? (
-          <SettingsDialog config={config} tools={tools} onChange={updateConfig} onClose={() => setDialog(null)} />
+          <SettingsDialog
+            config={config}
+            tools={tools}
+            onChange={updateConfig}
+            onToolsUpdated={setTools}
+            onClose={() => setDialog(null)}
+          />
         ) : null}
         {dialog?.name === "about" ? (
           <AboutDialog version={tools?.version ?? ""} onClose={() => setDialog(null)} />

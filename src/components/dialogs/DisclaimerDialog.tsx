@@ -1,13 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
-import { api } from "../../lib/api";
 import { useI18n } from "../../i18n";
-import { Btn, Empty, Field, Modal, Spinner, useUi } from "../ui";
+import { Btn, Modal } from "../ui";
 import { LICENSE_TEXT } from "../../lib/license";
-import { OEM_DRIVERS } from "../../lib/oem-drivers";
-import { ANDROID_PERMISSIONS } from "../../lib/permissions";
-import type { BloatEntry, Config, EncoderData, ToolStatus } from "../../lib/types";
-import { ATA_BRIDGE, ATA_REPO, ATA_SITE, UAD_SITE, Link, ScrollableDialog, MissingDialog, LoadingDialog } from "./shared";
 
 export function DisclaimerDialog({
   onAccept,
